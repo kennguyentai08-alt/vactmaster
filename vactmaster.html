@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn thi Tiếng Việt - Đánh giá năng lực</title>
+    <!-- Google Fonts: Nunito cho giao diện thân thiện với học sinh -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ================= CSS VARIABLES (HỖ TRỢ DARK MODE) ================= */
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333333;
+            --card-bg: #ffffff;
+            --primary-color: #1a73e8;
+            --primary-hover: #1557b0;
+            --secondary-color: #e8f0fe;
+            --border-color: #e0e0e0;
+            --correct-color: #28a745;
+            --wrong-color: #dc3545;
+            --shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-color: #f1f1f1;
+            --card-bg: #1e1e1e;
+            --primary-color: #64b5f6;
+            --primary-hover: #90caf9;
+            --secondary-color: #2c2c2c;
+            --border-color: #444444;
+            --shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ================= GLOBAL STYLES ================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+            line-height: 1.6;
+        }
+
+        /* ================= NAVIGATION ================= */
+        header {
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+
+        .nav-links li {
+            cursor: pointer;
+            font-weight: 600;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: var(--transition);
+        }
+
+        .nav-links li:hover, .nav-links li.active-link {
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-color);
+            transition: var(--transition);
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+        }
+
+        /* ================= MAIN CONTENT ================= */
+        main {
+            margin-top: 80px;
+            padding: 40px 5%;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            min-height: calc(100vh - 80px - 60px);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        /* ================= HOME SECTION ================= */
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            margin-top: 20px;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            background-color: var(--primary-color);
+            color: white;
+            transition: var(--transition);
+            box-shadow: 0 4px 10px rgba(26, 115, 232, 0.3);
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(26, 115, 232, 0.4);
+        }
+
+        /* ================= THEORY SECTION (CARDS) ================= */
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+        }
+
+        .card h3 {
+            font-size: 1.4rem;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .card ul {
+            list-style-type: none;
+        }
+
+        .card ul li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .card ul li::before {
+            content: "•";
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            position: absolute;
+            left: 0;
+            top: -5px;
+        }
+
+        /* ================= PRACTICE SECTION ================= */
+        .practice-item {
+            background: var(--card-bg);
+            margin-bottom: 15px;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .practice-question {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .answer-box {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: var(--secondary-color);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* ================= QUIZ SECTION ================= */
+        .quiz-container {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background-color: var(--secondary-color);
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: var(--bg-color);
+            border: 2px solid var(--border-color);
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1rem;
+            color: var(--text-color);
+            cursor: pointer;
+            text-align: left;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            background-color: var(--secondary-color);
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-color);
+            color: white;
+            border-color: var(--correct-color);
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-color);
+            color: white;
+            border-color: var(--wrong-color);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .quiz-footer {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .feedback-text {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .feedback-text.correct { color: var(--correct-color); }
+        .feedback-text.wrong { color: var(--wrong-color); }
+
+        .result-container {
+            text-align: center;
+            display: none;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 0 auto 20px;
+            color: white;
+        }
+
+        .score-good { background-color: var(--correct-color); box-shadow: 0 0 20px rgba(40,167,69,0.4); }
+        .score-bad { background-color: var(--wrong-color); box-shadow: 0 0 20px rgba(220,53,69,0.4); }
+
+        /* ================= CONTACT SECTION ================= */
+        .contact-form {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        /* ================= FOOTER ================= */
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            margin-top: 40px;
+            font-weight: 600;
+        }
+
+        /* ================= RESPONSIVE ================= */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background-color: var(--card-bg);
+                box-shadow: 0 10px 10px rgba(0,0,0,0.1);
+                padding: 20px 0;
+            }
+
+            .nav-links.show {
+                display: flex;
+            }
+
+            .nav-links li {
+                text-align: center;
+                border-radius: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .hero h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= HEADER & NAV ================= -->
+    <header>
+        <nav>
+            <div class="logo" onclick="navTo('home')">🎓 ĐGNL Tiếng Việt</div>
+            <ul class="nav-links" id="nav-links">
+                <li class="active-link" onclick="navTo('home')">Trang chủ</li>
+                <li onclick="navTo('theory')">Lý thuyết</li>
+                <li onclick="navTo('practice')">Luyện tập</li>
+                <li onclick="navTo('quiz')">Trắc nghiệm</li>
+                <li onclick="navTo('contact')">Liên hệ</li>
+            </ul>
+            <div class="controls">
+                <button id="theme-toggle" title="Bật/Tắt Dark Mode">🌙</button>
+                <button class="menu-toggle" id="menu-toggle">☰</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main>
+        
+        <!-- TRANG CHỦ -->
+        <section id="home" class="section active">
+            <div class="hero">
+                <h1>Ôn thi Tiếng Việt - Đánh giá năng lực</h1>
+                <p>Nắm chắc kiến thức, vững vàng bước vào kỳ thi ĐGNL ĐHQG TP.HCM. <br>Học lý thuyết, luyện bài tập và kiểm tra trình độ ngay tại đây!</p>
+                <button class="btn" onclick="navTo('theory')">Bắt đầu học ngay 🚀</button>
+            </div>
+        </section>
+
+        <!-- TRANG LÝ THUYẾT -->
+        <section id="theory" class="section">
+            <h2>📚 Tổng hợp Lý thuyết Trọng tâm</h2>
+            <div class="theory-grid">
+                
+                <div class="card">
+                    <h3>1. Phân loại Văn học dân gian</h3>
+                    <ul>
+                        <li><b>Thần thoại:</b> Giải thích các hiện tượng tự nhiên, nguồn gốc vũ trụ.</li>
+                        <li><b>Truyền thuyết:</b> Kể về nhân vật, sự kiện lịch sử có pha yếu tố kì ảo.</li>
+                        <li><b>Cổ tích:</b> Thể hiện ước mơ công lý, cái thiện chiến thắng cái ác.</li>
+                        <li><b>Ngụ ngôn:</b> Mượn chuyện loài vật/đồ vật để gửi gắm bài học triết lý, đạo lý.</li>
+                        <li><b>Truyện cười:</b> Gây cười để giải trí hoặc phê phán thói hư tật xấu.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>2. Biện pháp Tu từ</h3>
+                    <ul>
+                        <li><b>So sánh:</b> Đối chiếu 2 sự vật có nét tương đồng (có từ "như", "là").</li>
+                        <li><b>Ẩn dụ:</b> So sánh ngầm, gọi tên sự vật này bằng sự vật khác có nét tương đồng.</li>
+                        <li><b>Hoán dụ:</b> Gọi tên sự vật bằng sự vật khác có quan hệ gần gũi (bộ phận - toàn thể, vật chứa - vật bị chứa).</li>
+                        <li><b>Nhân hóa:</b> Gán hành động, tính cách của người cho vật.</li>
+                        <li><b>Nói quá (Thậm xưng):</b> Phóng đại mức độ, quy mô để nhấn mạnh.</li>
+                        <li><b>Điệp từ/ngữ:</b> Lặp lại từ ngữ để tạo nhịp điệu, nhấn mạnh ý.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>3. Văn học Trung đại & Hiện đại</h3>
+                    <ul>
+                        <li><b>Trung đại:</b> Ảnh hưởng bởi Nho giáo, Phật giáo. Chữ Hán & chữ Nôm. Đề cao chí làm trai, tình yêu nước.</li>
+                        <li><b>Hiện đại:</b> Từ đầu TK XX. Đổi mới thể loại (thơ mới, tiểu thuyết, phóng sự). Phản ánh hiện thực xã hội và cái "tôi" cá nhân.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TRANG LUYỆN TẬP -->
+        <section id="practice" class="section">
+            <h2>✍️ Luyện tập tự luận ngắn</h2>
+            <p style="text-align: center; margin-bottom: 20px;">Đọc câu hỏi, tự suy nghĩ đáp án và bấm nút để kiểm tra.</p>
+            
+            <div class="practice-item">
+                <div class="practice-question">Câu 1: Thể loại văn học dân gian nào ra đời sớm nhất nhằm giải thích nguồn gốc thế giới và các hiện tượng tự nhiên?</div>
+                <button class="btn-outline" onclick="toggleAnswer('ans1', this)">Xem đáp án</button>
+                <div id="ans1" class="answer-box">Đáp án: Thần thoại.</div>
+            </div>
+
+            <div class="practice-item">
+                <div class="practice-question">Câu 2: "Bàn tay ta làm nên tất cả / Có sức người sỏi đá cũng thành cơm" sử dụng biện pháp tu từ gì nổi bật nhất?</div>
+                <button class="btn-outline" onclick="toggleAnswer('ans2', this)">Xem đáp án</button>
+                <div id="ans2" class="answer-box">Đáp án: Hoán dụ. (Lấy "bàn tay" - bộ phận cơ thể để chỉ người lao động nói chung).</div>
+            </div>
+
+            <div class="practice-item">
+                <div class="practice-question">Câu 3: Mục đích chính của truyện ngụ ngôn là gì?</div>
+                <button class="btn-outline" onclick="toggleAnswer('ans3', this)">Xem đáp án</button>
+                <div id="ans3" class="answer-box">Đáp án: Nhằm răn dạy con người những bài học đạo lý, triết lý nhân sinh trong cuộc sống.</div>
+            </div>
+            
+            <div class="practice-item">
+                <div class="practice-question">Câu 4: "Thuyền về có nhớ bến chăng / Bến thì một dạ khăng khăng đợi thuyền" sử dụng biện pháp tu từ gì?</div>
+                <button class="btn-outline" onclick="toggleAnswer('ans4', this)">Xem đáp án</button>
+                <div id="ans4" class="answer-box">Đáp án: Ẩn dụ. ("Thuyền" chỉ người con trai hay đi xa, "Bến" chỉ người con gái đợi chờ ở quê nhà).</div>
+            </div>
+        </section>
+
+        <!-- TRANG TRẮC NGHIỆM -->
+        <section id="quiz" class="section">
+            <h2>🎯 Trắc nghiệm tính điểm</h2>
+            
+            <div class="quiz-container" id="quiz-box">
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                
+                <div class="quiz-header">
+                    <span id="question-count">Câu 1/10</span>
+                    <span id="score-display">Điểm: 0</span>
+                </div>
+
+                <div class="question-text" id="question-text">Đang tải câu hỏi...</div>
+
+                <div class="options-grid" id="options-grid">
+                    <!-- Nút đáp án sẽ được tạo bằng JS -->
+                </div>
+
+                <div class="quiz-footer">
+                    <div class="feedback-text" id="feedback-text"></div>
+                    <button class="btn" id="next-btn" style="display: none;" onclick="nextQuestion()">Câu tiếp theo ➔</button>
+                </div>
+            </div>
+
+            <!-- Màn hình kết quả -->
+            <div class="result-container" id="result-box">
+                <h2>Kết quả của bạn</h2>
+                <div class="score-circle" id="final-score-circle">8</div>
+                <h3 id="result-message">Chúc mừng bạn đã hoàn thành!</h3>
+                <p id="result-detail" style="margin-bottom: 20px;"></p>
+                <button class="btn" onclick="startQuiz()">Làm lại bài test ↻</button>
+                <button class="btn btn-outline" style="margin-left: 10px;" onclick="navTo('theory')">Ôn lại lý thuyết</button>
+            </div>
+        </section>
+
+        <!-- TRANG LIÊN HỆ -->
+        <section id="contact" class="section">
+            <h2>📞 Liên hệ & Góp ý</h2>
+            <div class="contact-form">
+                <p style="margin-bottom: 20px; text-align: center;">Nếu bạn có thắc mắc hoặc muốn đóng góp câu hỏi, hãy gửi tin nhắn cho chúng mình nhé!</p>
+                <form onsubmit="submitForm(event)">
+                    <div class="form-group">
+                        <label for="name">Họ và tên</label>
+                        <input type="text" id="name" placeholder="Nhập tên của bạn" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" placeholder="example@gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Lời nhắn</label>
+                        <textarea id="message" rows="4" placeholder="Nhập nội dung cần gửi..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Gửi tin nhắn ✉</button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 Hệ thống Ôn thi ĐGNL Tiếng Việt. Designed for Students.</p>
+    </footer>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // 1. CHỨC NĂNG ĐIỀU HƯỚNG (NAVIGATION)
+        function navTo(sectionId) {
+            // Ẩn tất cả section
+            document.querySelectorAll('.section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            // Hiển thị section được chọn
+            document.getElementById(sectionId).classList.add('active');
+
+            // Cập nhật trạng thái active trên thanh menu
+            document.querySelectorAll('.nav-links li').forEach(li => {
+                li.classList.remove('active-link');
+            });
+            // Tìm thẻ li có onclick tương ứng để thêm class active (Cách tương đối nhanh)
+            event?.target?.classList.add('active-link');
+
+            // Đóng menu mobile nếu đang mở
+            document.getElementById('nav-links').classList.remove('show');
+            
+            // Cuộn lên đầu trang
+            window.scrollTo(0, 0);
+
+            // Nếu vào trang quiz, reset quiz
+            if(sectionId === 'quiz' && currentQuestionIndex === 0 && score === 0) {
+                startQuiz();
+            }
+        }
+
+        // Toggle Menu Mobile
+        document.getElementById('menu-toggle').addEventListener('click', () => {
+            document.getElementById('nav-links').classList.toggle('show');
+        });
+
+        // 2. CHỨC NĂNG DARK MODE TỰ ĐỘNG LƯU
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+        
+        // Kiểm tra trạng thái đã lưu
+        if(localStorage.getItem('theme') === 'dark') {
+            body.setAttribute('data-theme', 'dark');
+            themeToggle.textContent = '☀️';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if(body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeToggle.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeToggle.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // 3. CHỨC NĂNG TRANG LUYỆN TẬP (ẨN/HIỆN ĐÁP ÁN)
+        function toggleAnswer(answerId, btn) {
+            const answerBox = document.getElementById(answerId);
+            if (answerBox.style.display === 'block') {
+                answerBox.style.display = 'none';
+                btn.textContent = 'Xem đáp án';
+            } else {
+                answerBox.style.display = 'block';
+                btn.textContent = 'Ẩn đáp án';
+            }
+        }
+
+        // 4. CHỨC NĂNG FORM LIÊN HỆ (GIAO DIỆN)
+        function submitForm(event) {
+            event.preventDefault(); // Ngăn load lại trang
+            alert('Cảm ơn bạn! Lời nhắn đã được ghi nhận hệ thống (Giao diện giả lập thành công).');
+            event.target.reset(); // Xóa trắng form
+        }
+
+        // 5. HỆ THỐNG TRẮC NGHIỆM (QUIZ TƯƠNG TÁC)
+        const questions = [
+            {
+                question: "Thể loại văn học dân gian nào giải thích nguồn gốc thế giới và các hiện tượng tự nhiên?",
+                options: ["Thần thoại", "Truyền thuyết", "Cổ tích", "Ngụ ngôn"],
+                correctAnswer: 0,
+                explanation: "Thần thoại ra đời rất sớm, phản ánh nhận thức thô sơ của người cổ đại về tự nhiên."
+            },
+            {
+                question: "Thể loại nào mượn chuyện loài vật, đồ vật để nói bóng gió chuyện con người, nhằm răn dạy đạo lý?",
+                options: ["Truyện cười", "Cổ tích", "Ngụ ngôn", "Truyền thuyết"],
+                correctAnswer: 2,
+                explanation: "Ngụ ngôn luôn chứa đựng bài học triết lý, đạo lý nhân sinh."
+            },
+            {
+                question: '"Mặt trời của bắp thì nằm trên đồi / Mặt trời của mẹ, em nằm trên lưng" sử dụng biện pháp tu từ gì ở chữ "Mặt trời" thứ 2?',
+                options: ["Nhân hóa", "Ẩn dụ", "Hoán dụ", "So sánh"],
+                correctAnswer: 1,
+                explanation: "Ẩn dụ: Ví em bé như mặt trời của mẹ (sự sống, ánh sáng, niềm hi vọng)."
+            },
+            {
+                question: "Đặc trưng cốt lõi nổi bật nhất của truyện cổ tích là gì?",
+                options: ["Giải thích phong tục tập quán", "Yếu tố lịch sử chân thực", "Tạo tiếng cười phê phán", "Cái thiện chiến thắng cái ác"],
+                correctAnswer: 3,
+                explanation: "Cổ tích thể hiện ước mơ công lý xã hội, người hiền gặp lành."
+            },
+            {
+                question: '"Trẻ em như búp trên cành / Biết ăn ngủ, biết học hành là ngoan" sử dụng biện pháp tu từ gì?',
+                options: ["So sánh", "Ẩn dụ", "Hoán dụ", "Nói quá"],
+                correctAnswer: 0,
+                explanation: "Có từ 'như' kết nối 2 vế đối chiếu tương đồng."
+            },
+            {
+                question: "Truyền thuyết thường gắn liền với yếu tố nào dưới đây?",
+                options: ["Sự kiện, nhân vật lịch sử và yếu tố kì ảo", "Hoàn toàn là sự thật lịch sử", "Chỉ có yếu tố ma quỷ", "Sinh hoạt đời thường"],
+                correctAnswer: 0,
+                explanation: "Truyền thuyết là cốt lõi sự thật lịch sử được bao bọc bởi yếu tố hoang đường, kì ảo."
+            },
+            {
+                question: '"Bàn tay ta làm nên tất cả / Có sức người sỏi đá cũng thành cơm" sử dụng biện pháp tu từ gì ở cụm "Bàn tay ta"?',
+                options: ["Nhân hóa", "Điệp từ", "Hoán dụ", "Ẩn dụ"],
+                correctAnswer: 2,
+                explanation: "Hoán dụ: Lấy bộ phận (bàn tay) để chỉ toàn thể (con người lao động)."
+            },
+            {
+                question: "Mục đích chính của truyện cười là gì?",
+                options: ["Ghi chép lịch sử", "Gây cười giải trí và phê phán thói hư tật xấu", "Giải thích nguồn gốc muôn loài", "Đề cao anh hùng"],
+                correctAnswer: 1,
+                explanation: "Truyện cười dùng tiếng cười làm vũ khí đả kích, châm biếm hoặc để giải trí."
+            },
+            {
+                question: "Biện pháp tu từ nào làm cho vật vô tri vô giác có hành động, suy nghĩ, tình cảm như con người?",
+                options: ["So sánh", "Ẩn dụ", "Nhân hóa", "Nói quá"],
+                correctAnswer: 2,
+                explanation: "Khái niệm cơ bản của Nhân hóa."
+            },
+            {
+                question: '"Lỗ mũi mười tám gánh lông / Chồng yêu chồng bảo râu rồng trời cho" sử dụng biện pháp tu từ gì để tạo tiếng cười?',
+                options: ["Nói quá (Thậm xưng)", "Hoán dụ", "Điệp ngữ", "So sánh"],
+                correctAnswer: 0,
+                explanation: "Nói quá (phóng đại sự thật) kết hợp với yếu tố trào phúng."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        
+        const quizBox = document.getElementById('quiz-box');
+        const resultBox = document.getElementById('result-box');
+        const questionText = document.getElementById('question-text');
+        const optionsGrid = document.getElementById('options-grid');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCount = document.getElementById('question-count');
+        const scoreDisplay = document.getElementById('score-display');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextBtn = document.getElementById('next-btn');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            quizBox.style.display = 'block';
+            resultBox.style.display = 'none';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset UI
+            feedbackText.textContent = '';
+            feedbackText.className = 'feedback-text';
+            nextBtn.style.display = 'none';
+            optionsGrid.innerHTML = '';
+            
+            const currentData = questions[currentQuestionIndex];
+            
+            // Cập nhật text
+            questionCount.textContent = `Câu ${currentQuestionIndex + 1}/${questions.length}`;
+            scoreDisplay.textContent = `Điểm: ${score}`;
+            questionText.textContent = currentData.question;
+            
+            // Cập nhật Progress Bar
+            const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+            progressBar.style.width = progressPercent + '%';
+
+            // Tạo các nút đáp án
+            currentData.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = `${String.fromCharCode(65 + index)}. ${option}`; // A, B, C, D
+                btn.onclick = () => selectAnswer(index, btn);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex, btnElement) {
+            const currentData = questions[currentQuestionIndex];
+            const allBtns = optionsGrid.querySelectorAll('.option-btn');
+            
+            // Khóa tất cả các nút để không cho bấm nhiều lần
+            allBtns.forEach(btn => btn.disabled = true);
+
+            // Kiểm tra đúng sai
+            if(selectedIndex === currentData.correctAnswer) {
+                btnElement.classList.add('correct');
+                score++;
+                scoreDisplay.textContent = `Điểm: ${score}`;
+                feedbackText.textContent = "✅ Chính xác! " + currentData.explanation;
+                feedbackText.classList.add('correct');
+            } else {
+                btnElement.classList.add('wrong');
+                // Bôi xanh đáp án đúng
+                allBtns[currentData.correctAnswer].classList.add('correct');
+                feedbackText.textContent = "❌ Sai rồi! " + currentData.explanation;
+                feedbackText.classList.add('wrong');
+            }
+
+            // Hiện nút Next hoặc Kết thúc
+            nextBtn.style.display = 'block';
+            if(currentQuestionIndex === questions.length - 1) {
+                nextBtn.textContent = 'Xem kết quả 🏆';
+            } else {
+                nextBtn.textContent = 'Câu tiếp theo ➔';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if(currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            quizBox.style.display = 'none';
+            resultBox.style.display = 'block';
+            
+            const finalScoreCircle = document.getElementById('final-score-circle');
+            const resultDetail = document.getElementById('result-detail');
+            const resultMsg = document.getElementById('result-message');
+            
+            finalScoreCircle.textContent = score;
+            
+            // Tính toán màu sắc dựa trên điểm (xanh nếu >=7, đỏ nếu <7)
+            if(score >= 7) {
+                finalScoreCircle.className = 'score-circle score-good';
+                resultMsg.textContent = "Tuyệt vời! Kiến thức của bạn rất vững.";
+                resultMsg.style.color = "var(--correct-color)";
+            } else {
+                finalScoreCircle.className = 'score-circle score-bad';
+                resultMsg.textContent = "Cần cố gắng hơn! Hãy ôn lại phần Lý thuyết nhé.";
+                resultMsg.style.color = "var(--wrong-color)";
+            }
+
+            resultDetail.textContent = `Bạn đã trả lời đúng ${score} trên tổng số ${questions.length} câu hỏi.`;
+        }
+
+        // Khởi tạo quiz lần đầu ngầm định
+        startQuiz();
+
+    </script>
+</body>
+</html>
